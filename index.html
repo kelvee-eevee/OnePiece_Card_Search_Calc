@@ -7,6 +7,8 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
     <style>
+        /* Keep interactive state hidden even if the CDN stylesheet is unavailable. */
+        .hidden, [hidden] { display: none !important; }
         @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap');
         body { 
             font-family: 'Noto Sans JP', sans-serif; 
