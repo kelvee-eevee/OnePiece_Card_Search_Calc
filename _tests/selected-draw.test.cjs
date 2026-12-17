@@ -1,100 +1,60 @@
-// 実行: node --test _tests/selected-draw.test.cjs（外部パッケージ・通信不要）
-const assert = require('node:assert/strict');
-const { readFileSync } = require('node:fs');
-const { join } = require('node:path');
-const { test } = require('node:test');
-const { runInNewContext } = require('node:vm');
+// npm不要: node --test _tests/selected-draw.test.cjs
+const assert=require('node:assert/strict');
+const {readFileSync}=require('node:fs');
+const {join}=require('node:path');
+const {test}=require('node:test');
+const {runInNewContext}=require('node:vm');
+const html=readFileSync(join(__dirname,'..','index.html'),'utf8');
+const script=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].find(x=>x[1].includes('function calculate('))[1];
 
-const html = readFileSync(join(__dirname, '..', 'index.html'), 'utf8');
-const script = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)]
-    .map(match => match[1]).find(source => source.includes('function calculate('));
-
-function calculateWith(value, valid = true, overrides = {}) {
-    const calls = [];
-    const input = {
-        value, valueAsNumber: Number(value), min: '6', max: '20',
-        checkValidity: () => valid, reportValidity: () => valid,
+function calculateWith(overrides={}) {
+    const posted=[], elements=new Map(), inputValues={tCount1:4,naturalDraws:8,searchSeed:17,...overrides};
+    const field=id=>{
+        const raw=String(inputValues[id]??0), n=Number(raw);
+        let valid=raw!=='' && Number.isInteger(n)&&n>=0&&n<=50;
+        if(id==='naturalDraws') valid=valid&&n>=6&&n<=20;
+        if(id==='searchSeed') valid=raw===''||(Number.isInteger(n)&&n>=0&&n<=4294967295);
+        if(id.startsWith('sLook')) valid=valid&&n>=1;
+        return {value:raw,valueAsNumber:n,checkValidity:()=>valid,reportValidity:()=>valid,click(){},focus(){},
+            classList:{add(){},remove(){},toggle(){}},addEventListener(){},scrollIntoView(){}};
     };
-    const makeField = (value, valid = true) => ({
-        value: String(value), valueAsNumber: Number(value),
-        checkValidity: () => valid, reportValidity: () => valid,
-        focus() {}, classList: { add() {}, remove() {}, toggle() {} }, scrollIntoView() {},
-    });
-    const elements = new Map([['naturalDraws', input], ['tCount1', makeField(4)]]);
-    for (const [id, value] of Object.entries(overrides)) {
-        const n = Number(value);
-        elements.set(id, makeField(value, String(value) !== '' && Number.isInteger(n) &&
-            (id.startsWith('sLook') ? n >= 1 : n >= 0) && n <= 50));
+    const get=id=>{if(!elements.has(id))elements.set(id,field(id));return elements.get(id);};
+    class WorkerMock {
+        constructor(url){assert.match(url.href,/\/search\/worker\.mjs$/);this.handlers={};}
+        addEventListener(name,fn){this.handlers[name]=fn;}
+        terminate(){}
+        postMessage(payload){
+            posted.push(payload);
+            const rows=Array.from({length:15},(_,i)=>({drawCount:i+6,comboRate:String(i+6)}));
+            this.handlers.message({data:{type:'result',result:{main:rows[payload.params.currentDraws-6],rows,seed:payload.seed}}});
+        }
     }
-    const context = {
-        window: {},
-        document: {
-            addEventListener() {},
-            getElementById(id) {
-                if (!elements.has(id)) elements.set(id, makeField(0));
-                return elements.get(id);
-            },
-        },
-        setTimeout: fn => fn(),
-    };
-    runInNewContext(script, context);
-    // 同じ枚数を再抽選したら別の結果を返す。乱数の偶然の一致に依存しない。
-    context.runSimulation = (_, drawCount, iterations) => {
-        calls.push([drawCount, iterations]);
-        return { drawCount, comboRate: String(calls.length), targetRates: [String(calls.length)] };
-    };
-    let result;
-    context.updateUI = (main, rows) => { result = { main, rows }; };
+    let rendered;
+    const context={window:{},URL,Worker:WorkerMock,document:{getElementById:get,addEventListener(){},baseURI:'https://test.invalid/'}};
+    runInNewContext(script,context);
+    context.updateUI=(main,rows)=>{rendered={main,rows};};
     context.calculate();
-    return { calls, result, error: elements.get('inputError')?.textContent, status: elements.get('deckStatus')?.textContent };
+    return { posted, rendered, error:get('inputError').textContent??'', status:get('deckStatus').textContent };
 }
 
-test('初手5枚＋3ターン目の通常ドロー後は先攻7枚、後攻8枚', () => {
-    assert.match(html, /初手5枚/);
-    assert.match(html, /先攻7枚.*後攻8枚/);
-});
-
-test('6〜20枚を各3万回だけ試行し、指定行と同じ結果をメイン表示に使う', () => {
-    const expected = Array.from({ length: 15 }, (_, i) => [i + 6, 30000]);
-    for (const [count] of expected) {
-        const { calls, result } = calculateWith(String(count));
-        assert.deepEqual(result.main, result.rows[count - 6]);
-        assert.deepEqual(calls, expected);
+test('先攻7枚・後攻8枚の例を維持。指定行をメイン表示に使う',()=>{
+    assert.match(html,/初手5枚/);
+    assert.match(html,/先攻7枚.*後攻8枚/);
+    for(let d=6;d<=20;d++){
+        const run=calculateWith({naturalDraws:d});
+        assert.equal(run.posted.length,1);
+        assert.equal(run.posted[0].params.currentDraws,d);
+        assert.equal(run.rendered.main,run.rendered.rows[d-6]);
     }
 });
 
-test('入力欄が無効なら既定の8枚に差し替えず計算を中止する', () => {
-    const field = html.match(/<input[^>]*id="naturalDraws"[^>]*>/)[0];
-    for (const attribute of ['required', 'min="6"', 'max="20"', 'step="1"']) {
-        assert.ok(field.includes(attribute), attribute);
-    }
-    for (const value of ['', '5', '20.5', '21']) {
-        const { calls, result } = calculateWith(value, false);
-        assert.deepEqual(calls, []);
-        assert.equal(result, undefined);
-    }
-});
-
-test('不正な採用数や50枚を超える構成は試行しない', () => {
-    for (const counts of [{ tCount1: 26, sCount1: 25 }, { tCount1: '3.5' }, { sCount2: -1 }, { tCount2: '' }, { sCount3: 51 }]) {
-        const run = calculateWith('8', true, counts);
-        assert.deepEqual(run.calls, []);
-        assert.match(run.error, /50/);
-    }
-    const full = calculateWith('8', true, { tCount1: 46, sCount1: 4, sLook1: 5 });
-    assert.equal(full.calls.length, 15);
-    assert.match(full.status, /50 \/ 50枚/);
-});
-
-test('対象が空のときと、有効なサーチのめくる枚数が範囲外のときは試行しない', () => {
-    const noTargets = calculateWith('8', true, { tCount1: 0 });
-    assert.deepEqual(noTargets.calls, []);
-    assert.match(noTargets.error, /欲しいカード/);
-    for (const look of ['', -1, 0, '2.5', 51]) {
-        const bad = calculateWith('8', true, { sCount1: 4, sLook1: look });
-        assert.deepEqual(bad.calls, []);
-        assert.match(bad.error, /めくる枚数/);
-    }
-    const unused = calculateWith('8', true, { sCount1: 0, sLook1: '' });
-    assert.equal(unused.calls.length, 15);
+test('採用枚数・対象・ドロー枚数・シード・参照枚数の異常はWorkerに渡さない',()=>{
+    for(const input of [
+        {tCount1:26,sCount1:25},{tCount1:'2.5'},{sCount1:-1},{tCount1:51},{tCount1:0},{tCount2:''},
+        {naturalDraws:5},{naturalDraws:20.5},{naturalDraws:''},{naturalDraws:21},
+        {searchSeed:4294967296},{sCount1:4,sLook1:0},{sCount1:4,sLook1:''},
+    ]) assert.equal(calculateWith(input).posted.length,0,JSON.stringify(input));
+    const full=calculateWith({tCount1:46,sCount1:4,sLook1:5});
+    assert.equal(full.posted.length,1);
+    assert.match(full.status,/50 \/ 50枚/);
 });

@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ワンピカサーチ確率計算機</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
@@ -58,7 +58,7 @@
                         <span class="font-bold">30,000回の試行</span>により、おおよその確率を表示します。
                     </p>
                     <p class="mt-1 text-slate-500 italic">※カードは重複しないように各枠へ入力してください。合計50枚を超える構成は計算できません。</p>
-                    <p class="mt-1 text-slate-500 italic">※通常ドローで引いたサーチはすべて使用するとして計算します。</p>
+                    <p class="mt-1 text-slate-500 italic">※通常ドローを先にまとめて行い、そこで引いたサーチを手札の順に1回ずつ使う簡易モデルです。めくったカードは同じ試行中に再検索しません。引き直し・コスト・追加ドローは含めません。</p>
                 </div>
             </div>
         </section>
@@ -176,6 +176,14 @@
         <div id="deckStatus" class="text-xs text-slate-700" role="status">入力済み：32 / 50枚。残り18枚はその他のカードで補います。</div>
         <p id="inputError" class="hidden text-sm font-bold text-rose-800" role="alert"></p>
 
+        <div class="flex flex-wrap gap-3 items-center">
+            <label class="text-xs text-slate-700" for="searchSeed">シード（空欄で新しく抽選）</label>
+            <input id="searchSeed" type="number" min="0" max="4294967295" step="1" inputmode="numeric" class="rounded-lg border border-slate-300 p-2 text-slate-900">
+            <button id="cancelSimulation" type="button" hidden class="rounded-lg bg-slate-700 text-white py-2 px-3">停止</button>
+        </div>
+        <p id="simulationStatus" role="status" class="text-xs text-slate-700"></p>
+        <progress id="simulationProgress" hidden aria-label="計算の進捗" class="w-full"></progress>
+
         <!-- 計算ボタン -->
         <button onclick="calculate()" id="calcBtn" aria-describedby="deckStatus inputError" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-black py-5 rounded-[2rem] shadow-xl shadow-indigo-200 transition-all flex items-center justify-center gap-3 active:scale-95">
             <i data-lucide="zap" class="w-6 h-6 text-yellow-300" id="calcIcon"></i>
@@ -237,7 +245,7 @@
         const DECK_SIZE = 50;
         const COUNT_FIELDS = ['t', 's'].flatMap(type => Array.from({ length: 5 }, (_, i) => `${type}Count${i + 1}`));
         const getElement = id => document.getElementById(id);
-        let settingsRevision = 0;
+        let worker = null;
 
         function checkDeckCounts() {
             const fields = COUNT_FIELDS.map(getElement);
@@ -267,7 +275,8 @@
 
         function handleSettingsChange(event) {
             if (!event.target.matches('input')) return;
-            settingsRevision++;
+            if (worker) stopSimulation('入力が変わったため停止しました。');
+            else getElement('simulationStatus').textContent = '';
             getElement('resultArea').classList.add('hidden');
             getElement('placeholder').classList.remove('hidden');
             setInputError('');
@@ -275,6 +284,17 @@
         }
         document.addEventListener('input', handleSettingsChange);
         updateDeckStatus();
+        getElement('cancelSimulation').addEventListener('click', () => stopSimulation('計算を停止しました。'));
+
+        function stopSimulation(message) {
+            worker?.terminate();
+            worker = null;
+            getElement('calcBtn').disabled = false;
+            getElement('calcIcon')?.classList.remove('animate-spin');
+            getElement('cancelSimulation').hidden = true;
+            getElement('simulationProgress').hidden = true;
+            getElement('simulationStatus').textContent = message;
+        }
 
         function calculate() {
             const drawInput = getElement('naturalDraws');
@@ -282,7 +302,8 @@
             const icon = getElement('calcIcon');
             const resultArea = getElement('resultArea');
             const placeholder = getElement('placeholder');
-            if (btn.disabled) return;
+            const seedInput = getElement('searchSeed');
+            if (btn.disabled || worker) return;
             setInputError('');
 
             const deck = checkDeckCounts();
@@ -301,6 +322,10 @@
                 return;
             }
             if (!drawInput.reportValidity()) return;
+            if (!seedInput.reportValidity()) {
+                setInputError('シードは0〜4294967295の整数です。空欄なら新しく抽選します。');
+                return;
+            }
 
             const params = {
                 deckSize: DECK_SIZE,
@@ -328,91 +353,49 @@
                 params.searchers.push({ id: `S${i}`, name: getElement(`sName${i}`).value.trim() || `サーチ${i}`, count, look: look.valueAsNumber, targets });
             }
 
+            if (!seedInput.value) seedInput.value = String(crypto.getRandomValues(new Uint32Array(1))[0]);
+            let next;
+            try {
+                next = new Worker(new URL('./search/worker.mjs', document.baseURI), { type: 'module' });
+            } catch {
+                setInputError('計算を開始できませんでした。ページを開き直して再試行してください。');
+                return;
+            }
+
+            worker = next;
             btn.disabled = true;
             icon?.classList.add('animate-spin');
-            const revision = settingsRevision;
+            getElement('cancelSimulation').hidden = false;
+            const progress = getElement('simulationProgress');
+            progress.hidden = false;
+            progress.max = 15;
+            progress.value = 0;
+            getElement('simulationStatus').textContent = 'シミュレーション中です。';
+            resultArea.classList.add('hidden');
 
-            setTimeout(() => {
-                try {
-                    if (revision !== settingsRevision) return;
-                    // 全項目を30,000回でシミュレーション (高精度)
-                    const min = Number(drawInput.min);
-                    const max = Number(drawInput.max);
-                    const drawRange = Array.from({length: max - min + 1}, (_, i) => min + i);
-                    const tableResults = drawRange.map(d => runSimulation(params, d, 30000));
-                    const mainResult = tableResults.find(row => row.drawCount === params.currentDraws);
-
-                    updateUI(mainResult, tableResults, params);
+            function fail(message) {
+                stopSimulation('');
+                setInputError(message);
+            }
+            next.addEventListener('error', () => {
+                if (worker === next) fail('計算を読み込めませんでした。ページを開き直して再試行してください。');
+            });
+            next.addEventListener('message', ({ data }) => {
+                if (worker !== next) return;
+                if (data.type === 'progress') {
+                    progress.value = data.done;
+                    getElement('simulationStatus').textContent = `ドロー枚数別の計算：${data.done} / ${data.total}`;
+                } else if (data.type === 'error') {
+                    fail(data.message);
+                } else if (data.type === 'result') {
+                    stopSimulation(`完了。シード：${data.result.seed}`);
+                    updateUI(data.result.main, data.result.rows, params);
                     resultArea.classList.remove('hidden');
                     placeholder.classList.add('hidden');
                     resultArea.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                } finally {
-                    btn.disabled = false;
-                    icon?.classList.remove('animate-spin');
                 }
-            }, 50);
-        }
-
-        function runSimulation(p, drawCount, iterations) {
-            let successComboCount = 0;
-            let targetCounts = p.targets.map(() => 0);
-
-            for(let i=0; i<iterations; i++) {
-                let deck = [];
-                p.targets.forEach(t => { for(let k=0; k<t.count; k++) deck.push(t.id); });
-                p.searchers.forEach(s => { for(let k=0; k<s.count; k++) deck.push(s.id); });
-                while(deck.length < p.deckSize) deck.push('X');
-
-                // Shuffle
-                for(let j=deck.length-1; j>0; j--) {
-                    const k = Math.floor(Math.random() * (j+1));
-                    [deck[j], deck[k]] = [deck[k], deck[j]];
-                }
-
-                let hand = deck.slice(0, drawCount);
-                let remaining = deck.slice(drawCount);
-                let foundStatus = {};
-                p.targets.forEach(t => foundStatus[t.id] = hand.includes(t.id));
-
-                let handSearchers = hand.filter(c => c.startsWith('S'));
-                for(let sid of handSearchers) {
-                    const sDef = p.searchers.find(s => s.id === sid);
-                    if(!sDef) continue;
-                    let lookAmount = Math.min(remaining.length, sDef.look);
-                    let look = remaining.slice(0, lookAmount);
-                    remaining = remaining.slice(lookAmount);
-
-                    let picked = false;
-                    for(let card of look) {
-                        if(sDef.targets.includes(card) && !foundStatus[card]) {
-                            foundStatus[card] = true;
-                            picked = true;
-                            break; 
-                        }
-                    }
-                    if(!picked) {
-                        for(let card of look) {
-                            if(sDef.targets.includes(card)) {
-                                foundStatus[card] = true;
-                                break;
-                            }
-                        }
-                    }
-                }
-
-                let allClear = true;
-                p.targets.forEach((t, idx) => {
-                    if(foundStatus[t.id]) targetCounts[idx]++;
-                    else allClear = false;
-                });
-                if(allClear) successComboCount++;
-            }
-
-            return {
-                drawCount,
-                comboRate: (successComboCount / iterations * 100).toFixed(1),
-                targetRates: targetCounts.map(c => (c / iterations * 100).toFixed(1))
-            };
+            });
+            next.postMessage({ params, seed: seedInput.valueAsNumber });
         }
 
         function updateUI(mainRes, tableRes, params) {
@@ -431,10 +414,7 @@
                 statsContainer.appendChild(badge);
             });
 
-            let analysis = `<b>30,000回</b>の試行結果。ドロー${mainRes.drawCount}枚時点でコンボが成立する確率は <b>${mainRes.comboRate}%</b> でした。`;
-            if(mainRes.comboRate > 80) analysis += " 非常に高い再現性です。";
-            else if(mainRes.comboRate > 55) analysis += " 良好な安定感です。";
-            else analysis += " コンボの安定性が低めです。構成の再考を推奨します。";
+            const analysis = `ドロー${mainRes.drawCount}枚でコンボが成立した割合は <b>${mainRes.comboRate}%</b>（30,000回の推定）。同じ設定とシードで結果を再現できます。0%と100%の表示は、理論上の不可能・確実を示すものではありません。`;
             document.getElementById('analysisText').innerHTML = analysis;
 
             const table = document.getElementById('drawTable');
