@@ -158,16 +158,16 @@
         <section class="card-glass p-5 rounded-3xl shadow-sm border-t-4 border-slate-400">
             <div class="flex items-center gap-2 mb-3">
                 <i data-lucide="info" class="w-4 h-4 text-slate-500"></i>
-                <h2 class="font-bold text-xs text-slate-700 uppercase tracking-wider">設定：ドロー枚数</h2>
+                <h2 class="font-bold text-xs text-slate-700 uppercase tracking-wider"><label for="naturalDraws">設定：ドロー枚数（初手込み）</label></h2>
             </div>
             <div class="flex items-center gap-4">
                 <div class="flex-1">
-                    <input type="number" id="naturalDraws" value="8" min="6" max="20" 
+                    <input type="number" id="naturalDraws" value="8" min="6" max="20" step="1" required aria-describedby="drawHint"
                         class="w-full bg-slate-50 border-2 border-slate-200 p-3 rounded-2xl text-2xl font-black text-center focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 outline-none transition-all">
                 </div>
-                <div class="text-[10px] text-slate-400 leading-tight flex-1">
-                    <p>先行3T: 8枚 / 後攻3T: 9枚</p>
-                    <p class="mt-1">※この枚数時点での成立率をメインに表示します</p>
+                <div id="drawHint" class="text-xs text-slate-600 leading-snug flex-1">
+                    <p>初手5枚を含む合計を6〜20枚で指定します。</p>
+                    <p class="mt-1">3ターン目の通常ドロー後：先攻7枚 / 後攻8枚（追加ドローなし）</p>
                 </div>
             </div>
         </section>
@@ -231,6 +231,9 @@
         lucide.createIcons();
 
         function calculate() {
+            const drawInput = document.getElementById('naturalDraws');
+            if (!drawInput.reportValidity()) return;
+
             const btn = document.getElementById('calcBtn');
             const icon = document.getElementById('calcIcon');
             const resultArea = document.getElementById('resultArea');
@@ -241,7 +244,7 @@
 
             const params = {
                 deckSize: 50,
-                currentDraws: parseInt(document.getElementById('naturalDraws').value) || 8,
+                currentDraws: drawInput.valueAsNumber,
                 targets: [],
                 searchers: []
             };
@@ -277,9 +280,12 @@
 
             setTimeout(() => {
                 // 全項目を30,000回でシミュレーション (高精度)
-                const drawRange = Array.from({length: 15}, (_, i) => i + 6);
+                const min = Number(drawInput.min);
+                const max = Number(drawInput.max);
+                const drawRange = Array.from({length: max - min + 1}, (_, i) => min + i);
                 const tableResults = drawRange.map(d => runSimulation(params, d, 30000));
-                const mainResult = runSimulation(params, params.currentDraws, 30000);
+                // 同じ枚数で結果がぶれないよう、メイン表示にも表と同じ試行を使う。
+                const mainResult = tableResults.find(row => row.drawCount === params.currentDraws);
 
                 updateUI(mainResult, tableResults, params);
                 
