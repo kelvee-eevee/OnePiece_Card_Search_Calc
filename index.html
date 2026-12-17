@@ -57,7 +57,8 @@
                         サーチの採用枚数ごとに必須パーツがそろう確率を計算するシミュレーター。
                         <span class="font-bold">30,000回の試行</span>により、おおよその確率を表示します。
                     </p>
-                    <p class="mt-1 text-slate-500 italic">※ドローしたサーチはすべて使用するとして計算します。</p>
+                    <p class="mt-1 text-slate-500 italic">※カードは重複しないように各枠へ入力してください。合計50枚を超える構成は計算できません。</p>
+                    <p class="mt-1 text-slate-500 italic">※通常ドローで引いたサーチはすべて使用するとして計算します。</p>
                 </div>
             </div>
         </section>
@@ -85,29 +86,29 @@
                         <!-- サーチ名 -->
                         <tr class="bg-blue-50">
                             <td class="p-2 border-b border-r sticky-col font-bold text-blue-800 bg-blue-50 text-[10px]">サーチカード名</td>
-                            <td class="p-1 border-b border-r"><input type="text" id="sName1" value="ナミ(1コスト)" class="w-full p-2 text-[10px] text-center rounded-lg border-0 bg-white shadow-sm font-bold"></td>
-                            <td class="p-1 border-b border-r"><input type="text" id="sName2" value="ボニー" class="w-full p-2 text-[10px] text-center rounded-lg border-0 bg-white shadow-sm font-bold"></td>
-                            <td class="p-1 border-b border-r"><input type="text" id="sName3" value="ビビ" class="w-full p-2 text-[10px] text-center rounded-lg border-0 bg-white shadow-sm font-bold"></td>
-                            <td class="p-1 border-b border-r"><input type="text" id="sName4" value="シャボンディ諸島" class="w-full p-2 text-[10px] text-center rounded-lg border-0 bg-white shadow-sm font-bold"></td>
-                            <td class="p-1 border-b"><input type="text" id="sName5" value="世界最高の頭脳" class="w-full p-2 text-[10px] text-center rounded-lg border-0 bg-white shadow-sm font-bold"></td>
+                            <td class="p-1 border-b border-r"><input type="text" id="sName1" value="ナミ(1コスト)" aria-label="サーチ1の名前" maxlength="60" class="w-full p-2 text-[10px] text-center rounded-lg border-0 bg-white shadow-sm font-bold"></td>
+                            <td class="p-1 border-b border-r"><input type="text" id="sName2" value="ボニー" aria-label="サーチ2の名前" maxlength="60" class="w-full p-2 text-[10px] text-center rounded-lg border-0 bg-white shadow-sm font-bold"></td>
+                            <td class="p-1 border-b border-r"><input type="text" id="sName3" value="ビビ" aria-label="サーチ3の名前" maxlength="60" class="w-full p-2 text-[10px] text-center rounded-lg border-0 bg-white shadow-sm font-bold"></td>
+                            <td class="p-1 border-b border-r"><input type="text" id="sName4" value="シャボンディ諸島" aria-label="サーチ4の名前" maxlength="60" class="w-full p-2 text-[10px] text-center rounded-lg border-0 bg-white shadow-sm font-bold"></td>
+                            <td class="p-1 border-b"><input type="text" id="sName5" value="世界最高の頭脳" aria-label="サーチ5の名前" maxlength="60" class="w-full p-2 text-[10px] text-center rounded-lg border-0 bg-white shadow-sm font-bold"></td>
                         </tr>
                         <!-- 採用枚数 -->
                         <tr class="bg-blue-50/50">
                             <td class="p-2 border-b border-r sticky-col font-bold text-slate-500 bg-slate-50 text-[10px]">サーチの採用数</td>
-                            <td class="p-1 border-b border-r"><input type="number" id="sCount1" value="4" class="w-full p-2 font-black text-center rounded-lg border-0 bg-white shadow-sm"></td>
-                            <td class="p-1 border-b border-r"><input type="number" id="sCount2" value="4" class="w-full p-2 font-black text-center rounded-lg border-0 bg-white shadow-sm"></td>
-                            <td class="p-1 border-b border-r"><input type="number" id="sCount3" value="4" class="w-full p-2 font-black text-center rounded-lg border-0 bg-white shadow-sm"></td>
-                            <td class="p-1 border-b border-r"><input type="number" id="sCount4" value="4" class="w-full p-2 font-black text-center rounded-lg border-0 bg-white shadow-sm"></td>
-                            <td class="p-1 border-b"><input type="number" id="sCount5" value="4" class="w-full p-2 font-black text-center rounded-lg border-0 bg-white shadow-sm"></td>
+                            <td class="p-1 border-b border-r"><input type="number" id="sCount1" value="4" aria-label="サーチ1の採用枚数" min="0" max="50" step="1" inputmode="numeric" required class="w-full p-2 font-black text-center rounded-lg border-0 bg-white shadow-sm"></td>
+                            <td class="p-1 border-b border-r"><input type="number" id="sCount2" value="4" aria-label="サーチ2の採用枚数" min="0" max="50" step="1" inputmode="numeric" required class="w-full p-2 font-black text-center rounded-lg border-0 bg-white shadow-sm"></td>
+                            <td class="p-1 border-b border-r"><input type="number" id="sCount3" value="4" aria-label="サーチ3の採用枚数" min="0" max="50" step="1" inputmode="numeric" required class="w-full p-2 font-black text-center rounded-lg border-0 bg-white shadow-sm"></td>
+                            <td class="p-1 border-b border-r"><input type="number" id="sCount4" value="4" aria-label="サーチ4の採用枚数" min="0" max="50" step="1" inputmode="numeric" required class="w-full p-2 font-black text-center rounded-lg border-0 bg-white shadow-sm"></td>
+                            <td class="p-1 border-b"><input type="number" id="sCount5" value="4" aria-label="サーチ5の採用枚数" min="0" max="50" step="1" inputmode="numeric" required class="w-full p-2 font-black text-center rounded-lg border-0 bg-white shadow-sm"></td>
                         </tr>
                         <!-- ルック数 -->
                         <tr class="bg-blue-50/50">
                             <td class="p-2 border-b border-r sticky-col font-bold text-slate-500 bg-slate-50 text-[10px]">めくる枚数</td>
-                            <td class="p-1 border-b border-r"><input type="number" id="sLook1" value="5" class="w-full p-2 text-center rounded-lg border-0 bg-white shadow-sm font-bold"></td>
-                            <td class="p-1 border-b border-r"><input type="number" id="sLook2" value="4" class="w-full p-2 text-center rounded-lg border-0 bg-white shadow-sm font-bold"></td>
-                            <td class="p-1 border-b border-r"><input type="number" id="sLook3" value="4" class="w-full p-2 text-center rounded-lg border-0 bg-white shadow-sm font-bold"></td>
-                            <td class="p-1 border-b border-r"><input type="number" id="sLook4" value="5" class="w-full p-2 text-center rounded-lg border-0 bg-white shadow-sm font-bold"></td>
-                            <td class="p-1 border-b"><input type="number" id="sLook5" value="5" class="w-full p-2 text-center rounded-lg border-0 bg-white shadow-sm font-bold"></td>
+                            <td class="p-1 border-b border-r"><input type="number" id="sLook1" value="5" aria-label="サーチ1がめくる枚数" min="1" max="50" step="1" inputmode="numeric" class="w-full p-2 text-center rounded-lg border-0 bg-white shadow-sm font-bold"></td>
+                            <td class="p-1 border-b border-r"><input type="number" id="sLook2" value="4" aria-label="サーチ2がめくる枚数" min="1" max="50" step="1" inputmode="numeric" class="w-full p-2 text-center rounded-lg border-0 bg-white shadow-sm font-bold"></td>
+                            <td class="p-1 border-b border-r"><input type="number" id="sLook3" value="4" aria-label="サーチ3がめくる枚数" min="1" max="50" step="1" inputmode="numeric" class="w-full p-2 text-center rounded-lg border-0 bg-white shadow-sm font-bold"></td>
+                            <td class="p-1 border-b border-r"><input type="number" id="sLook4" value="5" aria-label="サーチ4がめくる枚数" min="1" max="50" step="1" inputmode="numeric" class="w-full p-2 text-center rounded-lg border-0 bg-white shadow-sm font-bold"></td>
+                            <td class="p-1 border-b"><input type="number" id="sLook5" value="5" aria-label="サーチ5がめくる枚数" min="1" max="50" step="1" inputmode="numeric" class="w-full p-2 text-center rounded-lg border-0 bg-white shadow-sm font-bold"></td>
                         </tr>
                     </thead>
                     <tbody id="matrixBody">
@@ -130,17 +131,17 @@
                                 for(let t=1; t<=5; t++) {
                                     html += `<tr>`;
                                     html += `<td class="p-1 border-b border-r sticky-col bg-slate-50">
-                                            <input type="text" id="tName${t}" placeholder="欲しいカード名" value="${defaultTargetNames[t-1]}" 
+                                            <input type="text" id="tName${t}" aria-label="対象${t}の名前" maxlength="60" placeholder="欲しいカード名" value="${defaultTargetNames[t-1]}" 
                                                 class="w-full p-2 text-[11px] font-black rounded-lg border-0 bg-transparent focus:bg-white outline-none">
                                             <div class="flex items-center gap-1 mt-1 px-1">
                                                 <span class="text-[8px] text-slate-400 font-bold uppercase">枚数:</span>
-                                                <input type="number" id="tCount${t}" value="${defaultTargetCounts[t-1]}" 
+                                                <input type="number" id="tCount${t}" value="${defaultTargetCounts[t-1]}" aria-label="対象${t}の採用枚数" min="0" max="50" step="1" inputmode="numeric" required 
                                                     class="w-12 p-1 text-xs font-black text-rose-600 bg-rose-50 rounded-lg text-center outline-none focus:bg-white">
                                             </div>
                                         </td>`;
                                     for(let s=1; s<=5; s++) {
                                         html += `<td class="p-2 border-b${s<5?' border-r':''} text-center">
-                                            <input type="checkbox" id="m_s${s}_t${t}" ${checkboxDefaults[t-1][s-1] ? 'checked' : ''} class="w-6 h-6 rounded-lg accent-indigo-600">
+                                            <input type="checkbox" id="m_s${s}_t${t}" aria-label="サーチ${s}で対象${t}を取れる" ${checkboxDefaults[t-1][s-1] ? 'checked' : ''} class="w-6 h-6 rounded-lg accent-indigo-600">
                                         </td>`;
                                     }
                                     html += `</tr>`;
@@ -172,8 +173,11 @@
             </div>
         </section>
 
+        <div id="deckStatus" class="text-xs text-slate-700" role="status">入力済み：32 / 50枚。残り18枚はその他のカードで補います。</div>
+        <p id="inputError" class="hidden text-sm font-bold text-rose-800" role="alert"></p>
+
         <!-- 計算ボタン -->
-        <button onclick="calculate()" id="calcBtn" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-black py-5 rounded-[2rem] shadow-xl shadow-indigo-200 transition-all flex items-center justify-center gap-3 active:scale-95">
+        <button onclick="calculate()" id="calcBtn" aria-describedby="deckStatus inputError" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-black py-5 rounded-[2rem] shadow-xl shadow-indigo-200 transition-all flex items-center justify-center gap-3 active:scale-95">
             <i data-lucide="zap" class="w-6 h-6 text-yellow-300" id="calcIcon"></i>
             <span class="text-lg tracking-wider">計算を実行する</span>
         </button>
@@ -228,74 +232,124 @@
     </main>
 
     <script>
-        lucide.createIcons();
+        if (window.lucide) lucide.createIcons();
+
+        const DECK_SIZE = 50;
+        const COUNT_FIELDS = ['t', 's'].flatMap(type => Array.from({ length: 5 }, (_, i) => `${type}Count${i + 1}`));
+        const getElement = id => document.getElementById(id);
+        let settingsRevision = 0;
+
+        function checkDeckCounts() {
+            const fields = COUNT_FIELDS.map(getElement);
+            const invalid = fields.find(field => !field.checkValidity());
+            if (invalid) return { invalid };
+            const total = fields.reduce((sum, field) => sum + field.valueAsNumber, 0);
+            return { fields, total };
+        }
+
+        function updateDeckStatus() {
+            const deck = checkDeckCounts();
+            const status = getElement('deckStatus');
+            if (deck.invalid) {
+                status.textContent = '採用枚数は0〜50の整数で入力してください。';
+            } else if (deck.total > DECK_SIZE) {
+                status.textContent = `入力済み：${deck.total} / 50枚。${deck.total - DECK_SIZE}枚減らしてください。`;
+            } else {
+                status.textContent = `入力済み：${deck.total} / 50枚。残り${DECK_SIZE - deck.total}枚はその他のカードで補います。`;
+            }
+        }
+
+        function setInputError(message) {
+            const el = getElement('inputError');
+            el.textContent = message;
+            el.classList.toggle('hidden', !message);
+        }
+
+        function handleSettingsChange(event) {
+            if (!event.target.matches('input')) return;
+            settingsRevision++;
+            getElement('resultArea').classList.add('hidden');
+            getElement('placeholder').classList.remove('hidden');
+            setInputError('');
+            updateDeckStatus();
+        }
+        document.addEventListener('input', handleSettingsChange);
+        updateDeckStatus();
 
         function calculate() {
-            const drawInput = document.getElementById('naturalDraws');
+            const drawInput = getElement('naturalDraws');
+            const btn = getElement('calcBtn');
+            const icon = getElement('calcIcon');
+            const resultArea = getElement('resultArea');
+            const placeholder = getElement('placeholder');
+            if (btn.disabled) return;
+            setInputError('');
+
+            const deck = checkDeckCounts();
+            if (deck.invalid) {
+                setInputError('採用枚数には0〜50の整数を入力してください。');
+                deck.invalid.reportValidity();
+                return;
+            }
+            if (deck.total > DECK_SIZE) {
+                setInputError(`合計が${deck.total}枚です。デッキ50枚に収まるように${deck.total - DECK_SIZE}枚減らしてください。`);
+                return;
+            }
+            if (!deck.fields.slice(0, 5).some(field => field.valueAsNumber > 0)) {
+                setInputError('欲しいカードを1種類以上、1枚以上入力してください。');
+                getElement('tCount1').focus();
+                return;
+            }
             if (!drawInput.reportValidity()) return;
 
-            const btn = document.getElementById('calcBtn');
-            const icon = document.getElementById('calcIcon');
-            const resultArea = document.getElementById('resultArea');
-            const placeholder = document.getElementById('placeholder');
-            
-            btn.disabled = true;
-            icon.classList.add('animate-spin');
-
             const params = {
-                deckSize: 50,
+                deckSize: DECK_SIZE,
                 currentDraws: drawInput.valueAsNumber,
                 targets: [],
-                searchers: []
+                searchers: [],
             };
 
-            for(let i=1; i<=5; i++) {
-                const count = parseInt(document.getElementById(`tCount${i}`).value) || 0;
-                if(count > 0) {
-                    params.targets.push({
-                        id: `T${i}`,
-                        name: document.getElementById(`tName${i}`).value || `カード${i}`,
-                        count: count
-                    });
-                }
+            for (let i = 1; i <= 5; i++) {
+                const count = getElement(`tCount${i}`).valueAsNumber;
+                if (count === 0) continue;
+                params.targets.push({ id: `T${i}`, name: getElement(`tName${i}`).value.trim() || `カード${i}`, count });
             }
 
-            for(let i=1; i<=5; i++) {
-                const count = parseInt(document.getElementById(`sCount${i}`).value) || 0;
-                if(count > 0) {
-                    params.searchers.push({
-                        id: `S${i}`,
-                        name: document.getElementById(`sName${i}`).value || `サーチ${i}`,
-                        count: count,
-                        look: parseInt(document.getElementById(`sLook${i}`).value) || 0,
-                        targets: [] 
-                    });
-                    for(let j=1; j<=5; j++) {
-                        if(document.getElementById(`m_s${i}_t${j}`).checked) {
-                            params.searchers[params.searchers.length-1].targets.push(`T${j}`);
-                        }
-                    }
+            for (let i = 1; i <= 5; i++) {
+                const count = getElement(`sCount${i}`).valueAsNumber;
+                if (count === 0) continue;
+                const look = getElement(`sLook${i}`);
+                if (!look.value || !look.reportValidity()) {
+                    setInputError(`サーチ${i}がめくる枚数には1〜50の整数を入力してください。`);
+                    look.focus();
+                    return;
                 }
+                const targets = params.targets.filter(t => getElement(`m_s${i}_t${t.id.slice(1)}`).checked).map(t => t.id);
+                params.searchers.push({ id: `S${i}`, name: getElement(`sName${i}`).value.trim() || `サーチ${i}`, count, look: look.valueAsNumber, targets });
             }
+
+            btn.disabled = true;
+            icon?.classList.add('animate-spin');
+            const revision = settingsRevision;
 
             setTimeout(() => {
-                // 全項目を30,000回でシミュレーション (高精度)
-                const min = Number(drawInput.min);
-                const max = Number(drawInput.max);
-                const drawRange = Array.from({length: max - min + 1}, (_, i) => min + i);
-                const tableResults = drawRange.map(d => runSimulation(params, d, 30000));
-                // 同じ枚数で結果がぶれないよう、メイン表示にも表と同じ試行を使う。
-                const mainResult = tableResults.find(row => row.drawCount === params.currentDraws);
+                try {
+                    if (revision !== settingsRevision) return;
+                    // 全項目を30,000回でシミュレーション (高精度)
+                    const min = Number(drawInput.min);
+                    const max = Number(drawInput.max);
+                    const drawRange = Array.from({length: max - min + 1}, (_, i) => min + i);
+                    const tableResults = drawRange.map(d => runSimulation(params, d, 30000));
+                    const mainResult = tableResults.find(row => row.drawCount === params.currentDraws);
 
-                updateUI(mainResult, tableResults, params);
-                
-                resultArea.classList.remove('hidden');
-                placeholder.classList.add('hidden');
-                btn.disabled = false;
-                icon.classList.remove('animate-spin');
-                
-                // 結果エリアまでスクロール
-                resultArea.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    updateUI(mainResult, tableResults, params);
+                    resultArea.classList.remove('hidden');
+                    placeholder.classList.add('hidden');
+                    resultArea.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                } finally {
+                    btn.disabled = false;
+                    icon?.classList.remove('animate-spin');
+                }
             }, 50);
         }
 
@@ -369,7 +423,11 @@
             params.targets.forEach((t, i) => {
                 const badge = document.createElement('div');
                 badge.className = "px-3 py-1 bg-slate-100 rounded-full font-bold text-slate-500 border border-slate-200";
-                badge.innerHTML = `${t.name}: <span class="text-rose-600">${mainRes.targetRates[i]}%</span>`;
+                badge.textContent = `${t.name}: `;
+                const rate = document.createElement('span');
+                rate.className = 'text-rose-600';
+                rate.textContent = `${mainRes.targetRates[i]}%`;
+                badge.appendChild(rate);
                 statsContainer.appendChild(badge);
             });
 
@@ -386,7 +444,11 @@
             thead.innerHTML = `<th class="p-3 border-b text-center font-bold bg-slate-50 sticky left-0 z-20 text-[9px] uppercase">Draw</th>
                                <th class="p-3 border-b text-center text-indigo-700 font-black bg-indigo-50/50">成功率</th>`;
             params.targets.forEach(t => {
-                thead.innerHTML += `<th class="p-3 border-b text-center font-normal text-slate-400 min-w-[60px]">${t.name}</th>`;
+                const header = document.createElement('th');
+                header.scope = 'col';
+                header.className = 'p-3 border-b text-center font-normal text-slate-700 min-w-[60px]';
+                header.textContent = t.name;
+                thead.appendChild(header);
             });
 
             tbody.innerHTML = '';
